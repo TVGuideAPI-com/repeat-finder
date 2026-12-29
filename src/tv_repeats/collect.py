@@ -90,14 +90,20 @@ def of_channel(api: Api, key: str, name: str, first: datetime, last: datetime, t
     return list(found.values())
 
 
+def part(r: dict[str, Any], name: str) -> dict[str, Any]:
+    """One of the smaller parts of a slot, or an empty one when it has none."""
+    held = r.get(name)
+    return held if isinstance(held, dict) else {}
+
+
 def slot_of(r: dict[str, Any], channel: str, start: datetime, stop: datetime) -> Showing:
-    episode, film, flags, airing = (r.get(k) if isinstance(r.get(k), dict) else {} for k in ("episode", "film", "flags", "airing"))
-    status = str((airing or {}).get("status") or "")
-    live = bool((flags or {}).get("live")) or status == "live"
+    episode, film, flags = part(r, "episode"), part(r, "film"), part(r, "flags")
+    status = str(part(r, "airing").get("status") or "")
+    live = bool(flags.get("live")) or status == "live"
     # Only a film with a number of its own is one. The guide also gives a year for a programme such as the morning news, which is new every day.
-    key = (episode or {}).get("episode_id") or (film or {}).get("imdb")
-    new = bool((flags or {}).get("new") or (flags or {}).get("premiere") or status in ("new", "premiere") or live)
-    return Showing(None if live else key or None, str(r.get("title")), channel, start, stop, new, not live and bool((flags or {}).get("repeat") or status == "repeat"))
+    key = episode.get("episode_id") or film.get("imdb")
+    new = bool(flags.get("new") or flags.get("premiere") or status in ("new", "premiere") or live)
+    return Showing(None if live else key or None, str(r.get("title")), channel, start, stop, new, not live and bool(flags.get("repeat") or status == "repeat"))
 
 
 def episode_name(api: Api, key: str) -> str:
