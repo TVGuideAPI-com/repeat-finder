@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tv-repeat-finder"
+dynamic = ["version"]
+description = "How often is a TV show repeated, how soon and on which channels? And how much of a channel's day has been on before?"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "TV Guide API" }]
+keywords = ["tv repeats", "tv guide", "tv listings", "tv schedule", "reruns", "epg", "television", "tv data", "cli"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Video",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.scripts]
+tv-repeats = "tv_repeats.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "mypy>=1.8"]
+
+[project.urls]
+Homepage = "https://tvguideapi.com"
+Documentation = "https://tvguideapi.com/documentation"
+Source = "https://github.com/TVGuideAPI-com/repeat-finder"
+Issues = "https://github.com/TVGuideAPI-com/repeat-finder/issues"
+Support = "https://tvguideapi.com/support"
+
+[tool.hatch.version]
+path = "src/tv_repeats/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tv_repeats"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src/tv_repeats"]
